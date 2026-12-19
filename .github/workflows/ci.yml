@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Syntax check the plugin
+        run: node --check FatFiles.plugin.js
+
+      - name: Check for empty catch blocks
+        run: |
+          if grep -nE 'catch *\([A-Za-z_]+\) *\{\}' FatFiles.plugin.js; then
+            echo "found empty catch block"
+            exit 1
+          fi
+          echo "no empty catch blocks"

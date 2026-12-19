@@ -5,6 +5,15 @@
  * @description Uploads huge files past Discords 10MB limit to fast free hosts and drops direct links right into your chat.
  */
 
+function self_log(label, err) {
+    try {
+        if (typeof console !== 'undefined' && console && typeof console.warn === 'function') {
+            console.warn('[FatFiles] ' + label + ' failed:', err);
+        }
+    } catch (ignored) {
+    }
+}
+
 module.exports = class FatFiles {
     constructor(meta) {
         this.meta = meta || {
@@ -127,7 +136,7 @@ module.exports = class FatFiles {
                             const ext = json.ext || "";
                             return `https://segs.lol/${json.id}${ext}`;
                         }
-                    } catch (e) {}
+                    } catch (e) { self_log('e', e); }
                     if (responseText.startsWith("http")) return responseText.trim();
                     throw new Error(`Segs.lol error: ${responseText}`);
                 }
@@ -152,7 +161,7 @@ module.exports = class FatFiles {
                         if (json.success && json.files && json.files[0] && json.files[0].url) {
                             return json.files[0].url;
                         }
-                    } catch (e) {}
+                    } catch (e) { self_log('e', e); }
                     const url = responseText.trim();
                     if (url.startsWith("http://") || url.startsWith("https://")) {
                         return url;
@@ -269,7 +278,7 @@ module.exports = class FatFiles {
         this.detachGlobalEventListeners();
         try {
             BdApi.Patcher.unpatchAll(this.meta.name);
-        } catch (e) {}
+        } catch (e) { self_log('e', e); }
         this.removeStyles();
         this.removeFloatingWidget();
         this.removeModal();
@@ -303,7 +312,7 @@ module.exports = class FatFiles {
             const desc = Object.getOwnPropertyDescriptor(target, method);
             if (desc && desc.writable === false && desc.configurable === false) return;
             BdApi.Patcher.instead(this.meta.name, target, method, callback);
-        } catch (e) {}
+        } catch (e) { self_log('e', e); }
     }
 
     handleGlobalDrop(e) {
@@ -330,11 +339,11 @@ module.exports = class FatFiles {
                     if (uploadMod && typeof uploadMod.addFiles === "function") {
                         try {
                             uploadMod.addFiles({ files: normalFiles, channelId });
-                        } catch (err) {}
+                        } catch (err) { self_log('err', err); }
                     }
                 }
             }
-        } catch (err) {}
+        } catch (err) { self_log('err', err); }
     }
 
     getSelectedChannelId() {
@@ -344,7 +353,7 @@ module.exports = class FatFiles {
             if (SelectedChannelStore && typeof SelectedChannelStore.getChannelId === "function") {
                 return SelectedChannelStore.getChannelId();
             }
-        } catch (e) {}
+        } catch (e) { self_log('e', e); }
         return null;
     }
 
@@ -367,7 +376,7 @@ module.exports = class FatFiles {
                     BdApi.UI.showToast("Sent your link right in chat!", { type: "success" });
                     return true;
                 }
-            } catch (err) {}
+            } catch (err) { self_log('err', err); }
         }
 
         try {
@@ -387,7 +396,7 @@ module.exports = class FatFiles {
                     return true;
                 }
             }
-        } catch (err) {}
+        } catch (err) { self_log('err', err); }
 
         try {
             const DraftActions = BdApi.Webpack.getByKeys("saveDraft", "changeDraft") || 
@@ -403,12 +412,12 @@ module.exports = class FatFiles {
                 BdApi.UI.showToast("Saved the link in your message draft!", { type: "success" });
                 return true;
             }
-        } catch (err) {}
+        } catch (err) { self_log('err', err); }
 
         try {
             navigator.clipboard.writeText(text);
             BdApi.UI.showToast("Copied link to clipboard!", { type: "info" });
-        } catch (e) {}
+        } catch (e) { self_log('e', e); }
 
         return false;
     }
@@ -457,7 +466,7 @@ module.exports = class FatFiles {
 
                         return;
                     }
-                } catch (e) {}
+                } catch (e) { self_log('e', e); }
                 return originalFunction.apply(thisObject, args);
             });
         }
@@ -510,7 +519,7 @@ module.exports = class FatFiles {
 
                         return;
                     }
-                } catch (e) {}
+                } catch (e) { self_log('e', e); }
                 return originalFunction.apply(thisObject, args);
             });
         }
@@ -710,7 +719,7 @@ module.exports = class FatFiles {
                     <span class="fatfiles_preview_icon">${category.icon}</span>
                     <div class="fatfiles_preview_details">
                         <span class="fatfiles_preview_name" title="${this.escapeHtml(file.name)}">${this.escapeHtml(file.name)}</span>
-                        <span class="fatfiles_preview_size">${formattedSize}</span>
+                        <span class="fatfiles_preview_size">${this.escapeHtml(formattedSize)}</span>
                     </div>
                 </div>
 
@@ -909,7 +918,7 @@ module.exports = class FatFiles {
             const STALL_TIMEOUT_MS = 120000;
             let stallTimer = setTimeout(() => {
                 if (!settled) {
-                    try { xhr.abort(); } catch (e) {}
+                    try { xhr.abort(); } catch (e) { self_log('e', e); }
                     this.activeUploads.delete(uploadId);
                     settled = true;
                     reject(new Error(`Upload to ${host.name} stalled (no progress for 30s)`));
@@ -920,7 +929,7 @@ module.exports = class FatFiles {
                 clearTimeout(stallTimer);
                 stallTimer = setTimeout(() => {
                     if (!settled) {
-                        try { xhr.abort(); } catch (e) {}
+                        try { xhr.abort(); } catch (e) { self_log('e', e); }
                         this.activeUploads.delete(uploadId);
                         settled = true;
                         reject(new Error(`Upload to ${host.name} stalled (no progress for 30s)`));
@@ -936,7 +945,7 @@ module.exports = class FatFiles {
             const cancelFn = () => {
                 try {
                     xhr.abort();
-                } catch (e) {}
+                } catch (e) { self_log('e', e); }
                 cleanup();
                 this.removeFloatingCard(uploadId);
                 BdApi.UI.showToast("Cancelled upload.", { type: "info" });
@@ -1116,7 +1125,7 @@ module.exports = class FatFiles {
         for (const [id, upload] of this.activeUploads.entries()) {
             try {
                 if (upload.xhr) upload.xhr.abort();
-            } catch (e) {}
+            } catch (e) { self_log('e', e); }
         }
         this.activeUploads.clear();
     }
@@ -1954,7 +1963,7 @@ module.exports = class FatFiles {
                 <div class="fatfiles_file_info">
                     <span class="fatfiles_icon">${category.icon}</span>
                     <span class="fatfiles_name" title="${this.escapeHtml(data.fileName)}">${this.escapeHtml(data.fileName)}</span>
-                    <span class="fatfiles_size">${data.formattedSize}</span>
+                    <span class="fatfiles_size">${this.escapeHtml(data.formattedSize || "")}</span>
                 </div>
                 <button class="fatfiles_cancel_btn" title="Cancel upload">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1964,15 +1973,15 @@ module.exports = class FatFiles {
                 </button>
             </div>
             <div class="fatfiles_meta_row">
-                <span class="fatfiles_host_badge" style="color: ${data.hostColor || '#5865F2'}; background: ${this.hexToRgba(data.hostColor || '#5865F2', 0.15)}">${this.escapeHtml(data.hostName || 'Auto')}</span>
-                <span class="fatfiles_speed_info">${data.speed || '0 KB/s'}</span>
+                <span class="fatfiles_host_badge" style="color: ${this.escapeHtml(data.hostColor || '#5865F2')}; background: ${this.hexToRgba(data.hostColor || '#5865F2', 0.15)}">${this.escapeHtml(data.hostName || 'Auto')}</span>
+                <span class="fatfiles_speed_info">${this.escapeHtml(data.speed || '0 KB/s')}</span>
             </div>
             <div class="fatfiles_progress_bg">
-                <div class="fatfiles_progress_bar" style="width: ${data.progress || 0}%"></div>
+                <div class="fatfiles_progress_bar" style="width: ${Number(data.progress) || 0}%"></div>
             </div>
             <div class="fatfiles_status_row">
                 <span class="fatfiles_status_text">${this.escapeHtml(data.statusText || 'Starting...')}</span>
-                <span class="fatfiles_percent_text">${data.progress || 0}%</span>
+                <span class="fatfiles_percent_text">${Number(data.progress) || 0}%</span>
             </div>
         `;
 
@@ -2076,7 +2085,7 @@ module.exports = class FatFiles {
                             <div class="fatfiles_setting_label">Upload limit trigger (MB)</div>
                             <div class="fatfiles_setting_desc">Files larger than this will be uploaded to a fast server instead of Discord.</div>
                         </div>
-                        <input type="number" id="fatfiles_threshold_input" class="fatfiles_input_number" min="1" max="100" value="${this.settings.uploadThresholdMB || 10}">
+                        <input type="number" id="fatfiles_threshold_input" class="fatfiles_input_number" min="1" max="100" value="${Number(this.settings.uploadThresholdMB) || 10}">
                     </div>
                     <div class="fatfiles_setting_item">
                         <div class="fatfiles_setting_info">
@@ -2231,8 +2240,8 @@ module.exports = class FatFiles {
                 const label = isGood ? `${latency}ms` : 'Timeout';
                 chips.push(`
                     <span class="fatfiles_ping_chip">
-                        <span style="color:${host.color}; font-weight:600;">${host.name}</span>
-                        <span class="${statusClass}">${label}</span>
+                        <span style="color:${this.escapeHtml(host.color || '#5865F2')}; font-weight:600;">${this.escapeHtml(host.name || '')}</span>
+                        <span class="${statusClass}">${this.escapeHtml(String(label))}</span>
                     </span>
                 `);
             }

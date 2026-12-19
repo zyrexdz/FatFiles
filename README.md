@@ -5,6 +5,7 @@
 ### Send big files on Discord without Nitro
 
 [![BetterDiscord](https://img.shields.io/badge/BetterDiscord-Plugin-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://betterdiscord.app/)
+[![CI](https://github.com/zyrexdz/FatFiles/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zyrexdz/FatFiles/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/Version-1.0.0-2ed573?style=for-the-badge)](https://github.com/zyrexdz/FatFiles)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 [![Repo Views](https://komarev.com/ghpvc/?username=zyrexdz&repo=FatFiles&style=for-the-badge&color=5865F2&label=REPO+VIEWS)](https://github.com/zyrexdz/FatFiles)

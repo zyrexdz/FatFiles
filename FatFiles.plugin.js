@@ -1055,7 +1055,7 @@ module.exports = class FatFiles {
         const controller = new AbortController();
 
         const cancelFn = () => {
-            try { controller.abort(); } catch(e) {}
+            try { controller.abort(); } catch (e) { self_log('abort', e); }
             this.activeUploads.delete(uploadId);
             this.removeFloatingCard(uploadId);
             BdApi.UI.showToast("Cancelled upload.", { type: "info" });
